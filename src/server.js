@@ -7,6 +7,7 @@ import { StudioApi } from './api.js';
 import { AuthHandoff } from './auth.js';
 import { RestStudioApi } from './rest-api.js';
 import { OAuthHandoff } from './oauth.js';
+import { registerReportingPrompts } from './reporting-prompts.js';
 
 const deployment = process.env.KELEO_STUDIO_URL;
 if (!deployment) {
@@ -43,7 +44,8 @@ function register(server, name, description, inputSchema, handler) {
 }
 
 function createServer() {
-  const server = new McpServer({ name: 'keleo-studio-mcp', version: '3.1.0' });
+  const server = new McpServer({ name: 'keleo-studio-mcp', version: '3.3.0' });
+  registerReportingPrompts(server);
   if (authMode === 'gas') {
     register(server, 'start_auth', 'Open the Keleo Studio Apps Script token bridge in the user browser.', z.object({}), async () => ({ url: await auth.start('automatic'), instruction: 'Complete Google sign-in if prompted, then call auth_status.' }));
     register(server, 'start_auth_manual', 'Open a local page for manually pasting a Keleo Studio personal API token.', z.object({}), async () => ({ url: await auth.start('manual'), instruction: 'Complete the browser handoff, then call auth_status.' }));

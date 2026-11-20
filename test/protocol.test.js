@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { reportIntake, reports } from '../src/reporting-prompts.js';
 
 test('stdio MCP advertises the API and auth tools without writing non-protocol output', async () => {
   const child = spawn(process.execPath, ['src/server.js'], {
@@ -33,6 +34,30 @@ test('stdio MCP advertises the API and auth tools without writing non-protocol o
     send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'auth_status', arguments: {} } });
     const status = await waitFor(3);
     assert.deepEqual(JSON.parse(status.result.content[0].text), { state: 'idle', authenticated: false, expiresAt: null });
+    assert.ok(init.result.capabilities.prompts);
+    send({ jsonrpc: '2.0', id: 4, method: 'prompts/list', params: {} });
+    const { prompts } = (await waitFor(4)).result;
+    assert.deepEqual(prompts.map(prompt => prompt.name), Object.keys(reports));
+    for (const prompt of prompts) {
+      assert.deepEqual(prompt.arguments.map(({ name, required }) => [name, required]), [['subject', false], ['source', false]]);
+    }
+    const supplied = { subject: 'Platform readiness', source: 'something about platform adoption' };
+    let id = 4;
+    for (const name of Object.keys(reports)) {
+      send({ jsonrpc: '2.0', id: ++id, method: 'prompts/get', params: { name, arguments: supplied } });
+      const { messages } = (await waitFor(id)).result;
+      assert.ok(messages[0].content.text.includes(`Use the ${name} skill`));
+      assert.ok(messages[0].content.text.includes(reportIntake));
+      assert.match(messages[0].content.text, /list_documents.*get_document/);
+      assert.deepEqual(JSON.parse(messages[0].content.text.split('\n\n').at(-1)), supplied);
+    }
+    send({ jsonrpc: '2.0', id: ++id, method: 'prompts/get', params: { name: 'team-meeting' } });
+    const openChoice = (await waitFor(id)).result.messages[0].content.text;
+    assert.match(openChoice, /team-meeting skill/);
+    assert.ok(openChoice.includes(reportIntake));
+    assert.deepEqual(JSON.parse(openChoice.split('\n\n').at(-1)), {});
+    send({ jsonrpc: '2.0', id: ++id, method: 'prompts/get', params: { name: 'project-plan', arguments: { subject: ' ' } } });
+    assert.ok((await waitFor(id)).error);
   } finally {
     child.stdin.end();
     await new Promise(resolve => child.once('exit', resolve));
@@ -74,6 +99,8 @@ for (const mode of ['oauth', 'bearer', 'none']) {
       send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'auth_status', arguments: {} } });
       const status = JSON.parse((await waitFor(3)).result.content[0].text);
       assert.equal(status.state, mode === 'oauth' ? 'idle' : 'ready');
+      send({ jsonrpc: '2.0', id: 4, method: 'prompts/list', params: {} });
+      assert.deepEqual((await waitFor(4)).result.prompts.map(prompt => prompt.name), Object.keys(reports));
     } finally {
       child.stdin.end();
       await new Promise(resolve => child.once('exit', resolve));

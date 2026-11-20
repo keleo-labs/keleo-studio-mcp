@@ -1,0 +1,59 @@
+{
+  "keleoPgenLlm": {
+    "revision": "39a84912c37c26b00025cdd68981174b635eb637",
+    "paths": [
+      "LICENSE",
+      "config/content-repos.example.json",
+      "config/team-meeting/signals.json",
+      "docs/content-repo.gitignore",
+      "docs/content-repos.md",
+      "skills/SKILL-STANDARD.md",
+      "skills/reporting-foundation/",
+      "skills/planning-foundation/PLANNING-FOUNDATION.md",
+      "skills/verification-foundation/VERIFY-FOUNDATION.md",
+      "skills/verification-foundation/calibration.json",
+      "skills/verification-foundation/verifiers/report.md",
+      "skills/diagram-foundation/",
+      "skills/feedback-foundation/",
+      "skills/team-meeting/evals/files/meeting-doc.md",
+      "skills/team-meeting/evals/files/news-state.json",
+      "utils/_shared.py",
+      "utils/calibrate-verifiers.py",
+      "utils/check-team-news.py",
+      "utils/content-repos.py",
+      "utils/derive-diagram.py",
+      "utils/discover-dependencies.py",
+      "utils/extract-reference-names.py",
+      "utils/inspect-keleo.py",
+      "utils/issue-register.py",
+      "utils/issue-sanitiser.py",
+      "utils/library-index.py",
+      "utils/lint-report.py",
+      "utils/materialize-studio-document.py",
+      "utils/practice-summary.py",
+      "utils/preview-diagram.py",
+      "utils/prompt-history.py",
+      "utils/render-diagram.py",
+      "utils/resolve-context.py",
+      "utils/skill_venv.py",
+      "utils/studio-links.py",
+      "utils/team-meeting.py",
+      "utils/verification-gate.py",
+      "utils/write-workspace-readmes.py"
+    ]
+  },
+  "keleoLanguage": {
+    "revision": "35f3eefc3756783d0b66c4324e0972ee089e3439",
+    "paths": ["LICENSE", "language.schema.json", "schemas/"],
+    "validators": {
+      "validate/_venv_bootstrap.py": "utils/_venv_bootstrap.py",
+      "validate/delegation_validation.py": "utils/delegation_validation.py",
+      "validate/project_catalogue.py": "utils/project_catalogue.py",
+      "validate/reporting_validation.py": "utils/reporting_validation.py",
+      "validate/signal_validation.py": "utils/signal_validation.py",
+      "validate/validate-baseline.py": "utils/validate-baseline-json.py",
+      "validate/validate-practice.py": "utils/validate-practice-json.py"
+    }
+  },
+  "supportSkills": ["writing-style", "diagram", "report-issue", "content-repos"]
+}

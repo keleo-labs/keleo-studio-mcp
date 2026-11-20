@@ -1,6 +1,6 @@
 {
   "name": "keleo-studio-mcp",
-  "version": "3.1.0",
+  "version": "3.3.0",
   "private": true,
   "type": "module",
   "description": "Local MCP server for Keleo Studio Apps Script and REST APIs",
@@ -9,8 +9,10 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test",
-    "check:live": "node utils/live-check.js"
+    "test": "node --test test/*.test.js",
+    "check:live": "node utils/live-check.js",
+    "build:reporting": "node utils/build-reporting-plugin.js",
+    "check:reporting": "node utils/check-reporting-plugin.js"
   },
   "engines": {
     "node": ">=20"

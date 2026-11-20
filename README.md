@@ -2,9 +2,25 @@
 
 This local MCP server gives agents tools to read and upload Keleo Studio library content. It runs through stdio and supports the existing Google Apps Script deployment or a REST deployment with the same library responses.
 
-## Set up
+## Ask Codex for a report
 
-Use Node.js 20 or later. Run `npm install`, then configure your MCP client to launch `node` with the absolute path to `src/server.js`. Set these environment variables for the backend you use:
+Install **Keleo Reporting**, then open a Codex chat in your project and describe what you want the agent to produce. You can name a practice or method, give a rough hint or leave the choice to the agent.
+
+- "Write a platform readiness report using Platform Adoption Essentials."
+- "Review this rollout plan using something from the platform adoption library."
+- "Compare these two deployment options and suggest a method for the analysis."
+
+The agent resolves named sources and searches Studio or the local library when you give it a hint or leave the choice open. It recommends a fit, shows you a brief plan and handles retrieval, drafting and checks after you approve. The agent runs the bundled utilities and returns the report in your project.
+
+### Install Keleo Reporting
+
+Extract the plugin ZIP and run `codex plugin marketplace add /path/to/extracted-marketplace` once. In Codex desktop, install **Keleo Reporting** from that marketplace. You need Node.js 20+ and Python 3.9+ on macOS or Linux. The plugin bundles its dependencies from the Keleo project.
+
+For published content, make the Studio settings below available to Codex before launching it. If Studio requires browser sign-in, the agent can open the sign-in page for you. You can also give the agent a local bundle. [Studio connection settings](#connect-to-studio)
+
+## Connect to Studio
+
+Set the environment variables for your Studio backend. The installed plugin picks them up from Codex.
 
 | Backend | Required configuration |
 |---|---|
@@ -15,7 +31,11 @@ Use Node.js 20 or later. Run `npm install`, then configure your MCP client to la
 
 For REST, set `KELEO_STUDIO_URL` to the API base path, such as `https://studio.example/api/`. REST authentication mode is required; the server never switches modes after an authentication failure. HTTPS is required except for a loopback development URL. The server does not write tokens to disk or include them in tool responses.
 
-For Codex with Apps Script, run `codex mcp add keleo-studio --env KELEO_STUDIO_URL=YOUR_EXEC_URL -- node /absolute/path/to/keleo-studio-mcp/src/server.js`, then reload the MCP connection. A REST bearer configuration uses the same command with `KELEO_STUDIO_BACKEND=rest`, `KELEO_STUDIO_AUTH=bearer` and the REST URL and token supplied as additional `--env` values.
+### Set up the standalone MCP
+
+To run the server outside the plugin, use Node.js 20 or later and run `npm install` from this checkout. Configure your MCP client to launch `node` with the absolute path to `src/server.js`.
+
+For Codex with Apps Script, run `codex mcp add keleo-studio --env KELEO_STUDIO_URL=YOUR_EXEC_URL -- node /absolute/path/to/keleo-studio-mcp/src/server.js`, then reload the connection. A REST bearer configuration uses the same command with the REST settings supplied as additional `--env` values.
 
 ## Authentication
 
@@ -43,10 +63,26 @@ Apps Script keeps its `?api=` routing and base64 text upload. The REST backend m
 
 The REST implementation must return JSON for these operations, including `{ "bundles": [...] }` for package lists, `{ "downloadUrl": "..." }` for download URLs and `{ "bundle": { ... } }` for uploads. Errors may use JSON or `application/problem+json`. The MCP validates the local `.keleo` file and its 50 MB size limit before upload. The REST service itself is a separate implementation.
 
+## Reporting prompts for other MCP clients
+
+Clients that support MCP prompts can choose `method-based-report`, `reference-architecture`, `project-plan`, `decision-analysis`, `document-review` or `team-meeting`. Both `subject` and `source` are optional. A source can be a practice or method name, a hint, a bundle slug, a local input path or a meeting series. The prompts guide source selection. The installed plugin provides the workflow and utilities that produce the report.
+
+## Build the plugin from source
+
+For maintainers, the build uses pinned Git revisions from sibling `keleo-pgen-llm` and `keleo-language` checkouts. If they are elsewhere, pass `--pgen /path/to/keleo-pgen-llm --language /path/to/keleo-language` after the script separator. Choose a fresh output directory with `--out` for a repeat build.
+
+```sh
+npm ci
+npm run build:reporting
+npm run check:reporting
+```
+
+The generated marketplace directory can be shared as a unit. Team meetings and schema validation use a dedicated Python virtual environment. Mermaid-backed diagrams require `npx` and access to Mermaid CLI. Google Workspace retrieval, publishing and feedback submission use their own connectors.
+
 ## Verify
 
-Run `npm test` for local API, authentication and MCP protocol tests. For a deployed backend, set its environment variables and run `npm run check:live`. The check signs in through a browser only when the selected mode requires it, calls `list_packages` and prints the package count without printing credentials.
+Run `npm test` for local API, authentication and MCP protocol tests. Run `npm run check:reporting` after building to verify the packaged server against a mock Studio and exercise the reporting utilities in a separate workspace. The check uses the system `zip` utility to create a local bundle fixture. For a deployed backend, set its environment variables and run `npm run check:live`. The live check calls `list_packages` and prints the package count without printing credentials.
 
 ## Migration
 
-Existing Apps Script configurations continue to work without new environment variables. Version 3.0.0 introduced the Apps Script browser token bridge; its deployment still needs that bridge for `start_auth`. Version 3.1.0 adds REST mode and its explicit authentication setting.
+Existing Apps Script configurations continue to work without new environment variables. Version 3.0.0 introduced the Apps Script browser token bridge. Version 3.1.0 adds REST mode and its explicit authentication setting. Version 3.2.0 adds the six reporting prompts. Version 3.3.0 adds support for practice and method hints and makes source discovery part of the prompts.
